@@ -6,3 +6,4 @@ germinal/upstream/
 runs/
 *.pt
 *.ckpt
+external/

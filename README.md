@@ -50,6 +50,9 @@ python scripts/merge_repair_batch.py runs/grcr_full runs/grcr_full.csv
 - The stopping threshold defaults to the paper's values: P_any below 0.1 for GRCR and below 0.05 for
   SCR.
 - Split a panel across GPUs with `--shard i --nshards n`.
+- The published runs used CPUs. On a GPU most antibodies give the identical design, but floating-point
+  differences can flip a near-tied choice late in a search and give a different, equally good design.
+  `--device cpu` reproduces the published designs exactly.
 
 `data/` holds the paper's inputs:
 
@@ -72,6 +75,9 @@ python scripts/run_antidif_gate_gradient_2x2.py --backbone path/to/antibody.pdb 
 
 The script writes every draw. For each antibody and arm, the paper keeps the draw with the lowest
 FlashTAP risk.
+
+The default batch of 30 draws does not fit on a 24 GB GPU. On such GPUs, add `--batch-size 10`.
+Each argmax draw depends only on its seed, so the batch size does not change the designs.
 
 ## De novo design (Germinal)
 

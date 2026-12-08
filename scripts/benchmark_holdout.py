@@ -72,7 +72,8 @@ HEADER = ["pdb", "method", "vh_len", "vl_len",
           "trajectory", "final_seq", "wall_s", "error"]
 
 
-def _run_v1(seq: str, encoder, head, cfg: dict = V1_CONFIG, exclude_cdr: bool = False):
+def _run_v1(seq: str, encoder, head, cfg: dict = V1_CONFIG, exclude_cdr: bool = False,
+           device: str = "cpu"):
     """v1 algorithm with a SHARED model instance (monkeypatched fetch_tap)."""
     shared = (encoder, head)
     orig_fetch = v1mod.fetch_tap
@@ -93,7 +94,7 @@ def _run_v1(seq: str, encoder, head, cfg: dict = V1_CONFIG, exclude_cdr: bool = 
         t0 = time.time()
         final_seq, applied, scores, flag_probs = v1mod.optimize_sequence(
             seq, desired_p=cfg["desired_p"], k=cfg["k"],
-            device="cpu", max_steps=cfg["max_steps"],
+            device=device, max_steps=cfg["max_steps"],
             psh_target=cfg["psh_target"], exclude_cdr=exclude_cdr)
         wall = time.time() - t0
     finally:
@@ -119,16 +120,18 @@ def _run_v1(seq: str, encoder, head, cfg: dict = V1_CONFIG, exclude_cdr: bool = 
 
 def bench_one(pdb_name: str, method: str, pdb_dir: Path = PDB_DIR,
               all_flags: bool = False, exclude_cdr: bool = False,
-              desired_p: float = None) -> dict:
+              desired_p: float = None, device: str = "cpu",
+              encoder=None, head=None, native_seq: str = None) -> dict:
     pdb_path = pdb_dir / f"{pdb_name}.pdb"
     t0 = time.time()
-    vh, vl = extract_native_seq(pdb_path)
+    vh, vl = native_seq.split("|") if native_seq else extract_native_seq(pdb_path)
     seq = f"{vh}|{vl}"
 
-    encoder, head = load_model_pair("cpu")
+    if encoder is None or head is None:
+        encoder, head = load_model_pair(device)
     calibrator = FlagCalibrator.load(_CALIBRATOR_PATH)
 
-    s0 = _run_tap(encoder, head, [seq], "cpu")[0]
+    s0 = _run_tap(encoder, head, [seq], device)[0]
     p0 = calibrator.predict_proba(s0.cpu().numpy()[None, :])[0]
     pany0 = float(1 - np.prod(1 - p0))
 
@@ -150,7 +153,7 @@ def bench_one(pdb_name: str, method: str, pdb_dir: Path = PDB_DIR,
 
     if method == "v1":
         final_seq, applied, scores_np, flag_probs, n_fwd, br, wall = _run_v1(
-            seq, encoder, head, cfg=v1_cfg, exclude_cdr=exclude_cdr)
+            seq, encoder, head, cfg=v1_cfg, exclude_cdr=exclude_cdr, device=device)
         scores = scores_np
         # v1's optimize_sequence returns flag_probs as a {col: p} dict
         if isinstance(flag_probs, dict):
@@ -160,7 +163,7 @@ def bench_one(pdb_name: str, method: str, pdb_dir: Path = PDB_DIR,
     elif method == "v4":
         v4_run_cfg = {**v4_cfg, "exclude_cdr": exclude_cdr}
         final_seq, applied, scores_t, flag_probs, n_fwd, br = optimize_sequence_v4(
-            seq, **v4_run_cfg, device="cpu", max_steps=50, encoder=encoder, head=head)
+            seq, **v4_run_cfg, device=device, max_steps=50, encoder=encoder, head=head)
         scores = scores_t.cpu().numpy()
         flag_probs_arr = np.asarray(flag_probs)[None, :]
         wall = time.time() - t0
@@ -168,7 +171,7 @@ def bench_one(pdb_name: str, method: str, pdb_dir: Path = PDB_DIR,
         v5_run_cfg = {**v5_cfg, "exclude_cdr": exclude_cdr}
         (final_seq, applied, scores_t, flag_probs, n_fwd, br,
          n_pre) = optimize_sequence_v5(
-            seq, **v5_run_cfg, device="cpu", max_steps=80, encoder=encoder, head=head)
+            seq, **v5_run_cfg, device=device, max_steps=80, encoder=encoder, head=head)
         scores = scores_t.cpu().numpy()
         flag_probs_arr = np.asarray(flag_probs)[None, :]
         wall = time.time() - t0
@@ -209,6 +212,10 @@ def main():
                         "surrogate error -- see docs/PAPER_CORRECTIONS.md.")
     p.add_argument("--no-cdr", action="store_true",
                    help="Framework-only steering: forbid mutations inside IMGT CDRs")
+    p.add_argument("--device", default="cpu",
+                   help="PyTorch device for FlashTAP (cpu / cuda). Default cpu matches every "
+                        "published run; pass cuda explicitly to opt in (not yet validated for "
+                        "bit-for-bit parity with the published CPU results).")
     args = p.parse_args()
 
     LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -221,7 +228,7 @@ def main():
         try:
             row = bench_one(args.pdb, args.method, Path(args.pdb_dir),
                             all_flags=args.all_flags, exclude_cdr=args.no_cdr,
-                            desired_p=args.desired_p)
+                            desired_p=args.desired_p, device=args.device)
         except Exception as e:
             row = {"pdb": args.pdb, "method": args.method,
                    "error": f"{type(e).__name__}: {e}"[:200]}

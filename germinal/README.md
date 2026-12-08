@@ -54,19 +54,23 @@ runs depended on:
 From `upstream/germinal`, with FlashTAP guidance:
 
 ```bash
-python run_germinal.py run=scfv_tap target=pdl1
-python run_germinal.py run=scfv_tap target=il3
+python run_germinal.py run=scfv_tap target=pdl1 filter/initial=scfv_pdl1 filter/final=scfv_pdl1
+python run_germinal.py run=scfv_tap target=il3  filter/initial=scfv_pdl1 filter/final=scfv_pdl1
 ```
 
-The unguided baseline is stock Germinal with the same structure model:
+The unguided baseline is stock Germinal with the same structure model and filters:
 
 ```bash
-python run_germinal.py run=scfv_pdl1 target=pdl1 structure_model=protenix
-python run_germinal.py run=scfv_pdl1 target=il3 structure_model=protenix
+python run_germinal.py run=scfv_pdl1 target=pdl1 structure_model=protenix \
+    filter/initial=scfv_pdl1 filter/final=scfv_pdl1
+python run_germinal.py run=scfv_pdl1 target=il3 structure_model=protenix \
+    filter/initial=scfv_pdl1 filter/final=scfv_pdl1
 ```
 
-Germinal's stock scFv configs for PD-L1 and IL-3 hold identical values, so `scfv_tap` and
-`scfv_pdl1` serve both targets. The hotspots come from the target config.
+Pass the filter settings explicitly. Germinal's defaults are the VHH filters. The paper used the
+`scfv_pdl1` filters for both targets. Germinal's stock scFv run configs for PD-L1 and IL-3 hold
+identical values, so `scfv_tap` and `scfv_pdl1` serve both targets, and the hotspots come from the
+target config.
 
 The FlashTAP settings are in the `tap:` block of `configs/run/scfv_tap.yaml`:
 
