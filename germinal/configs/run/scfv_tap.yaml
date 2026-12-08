@@ -1,0 +1,152 @@
+# @package _global_
+# scFv run configuration for PDL1 — with the FlashTAP developability head.
+# Same values as scfv_pdl1.yaml, plus the `tap` section below.
+
+# General run settings
+type: "scfv"
+cdr_lengths: [8, 8, 13, 6, 6, 9] # heavy, then light
+fw_lengths: [25,17,38,52,17,33,10]
+pregenerate_seeds: false
+vh_first: true
+vh_len: 120
+vl_len: 107
+
+# Loss function parameters
+weights_plddt: 0.5
+weights_i_plddt: 1.0
+weights_pae_intra: 0.1
+weights_pae_inter: 0.5
+weights_iptm: 0.75
+weights_con_intra: 0.1
+weights_con_inter: 0.2
+weights_rg: 0.1
+weights_helix: 0.1
+weights_beta: 0.1
+
+intra_contact_distance: 14.0
+inter_contact_distance: 20.0
+intra_contact_number: 2
+inter_contact_number: 10
+framework_contact_loss: true
+framework_contact_offset: 1
+
+# Hallucination settings
+logits_steps: 60
+softmax_steps: 35
+search_steps: 10
+search_mutation_rate: 0.05
+plddt_threshold: 0.8
+i_ptm_threshold: 0.67
+i_pae_threshold: 0.28
+seq_entropy_threshold: 0.10
+
+# AbLM settings
+ablm_model: "ablang"
+ablm_method: "pll"
+grad_merge_method: "pcgrad"
+ablm_scale: [0.0, 0.2, 0.4, 1.0]
+ablm_temp: 0.6
+iglm_species: "[HUMAN]"
+seq_init_mode: ["gumbel", "soft"]  # STATIC: Fixed list, no argparse option
+bias_redesign: 10
+use_pos_distance: true
+clear_best: true
+
+# [germinal-developability] FlashTAP developability head
+tap:
+  enabled: true
+  chains: "scfv"
+  vh_len: 120
+  vl_len: 107
+  vh_first: true
+  tap_scale: [0.0, 0.15, 0.3, 1.0]   # mirrors ablm_scale; ramp per-stage in design()
+  tap_temp: 0.6                      # softmax temperature on the seq logits
+  tap_refold_every: 10               # refresh the self-consistent fold every N steps
+  tap_merge: "pcgrad"                # 3-way: "pcgrad" | "mgda" | "scale"
+  tap_targets: null                  # null -> auto targets below
+  tap_target_p_any: 0.05             # joint P(any flag) budget; per-metric crossings at 1-(1-p)**(1/4)
+  tap_weights: {PSH: 1.0, PPC: 1.0, PNC: 1.0, SFvCSP: 1.0}
+  tap_temperature: 5.0               # soft-hinge sharpness in developability_loss
+  tap_normalize: true
+  tap_device: "cuda"
+  redesign_bias: false               # re-rank + CDR-refine AbMPNN candidates
+  redesign_lambda: 0.5
+  redesign_refine_k: 4
+  redesign_refine_steps: 40
+  redesign_refine_lr: 0.1
+  redesign_cdr_only: true
+
+# Sequence redesign settings
+mpnn_fix_interface: true
+num_seqs: 40
+max_mpnn_sequences: 4
+sampling_temp: 0.2
+backbone_noise: 0.0
+model_path: "abmpnn"
+mpnn_weights: "abmpnn"
+
+# Structure prediction settings
+structure_model: "protenix"  # or "af3" or "chai"; the paper used protenix
+af3_structure_select_mode: "worst"  # or "best"
+msa_mode: "target"
+
+# AF3 configuration (required when structure_model == "af3")
+af3_repo_path: null
+af3_sif_path: null
+af3_model_dir: null
+af3_db_dir: null
+msa_db_dir: null
+use_metagenomic_db: false
+cache_binder_msa: false
+
+# Protenix configuration (required when structure_model == "protenix")
+protenix_conda_env: "protenix"
+protenix_model_name: "protenix_base_default_v1.0.0"
+
+# Template removal settings
+rm_template_seq: true
+rm_template_sc: false
+rm_binder: false
+rm_binder_seq: true
+rm_binder_sc: true
+
+###### REMAINING SETTINGS ######
+learning_rate: 0.1
+optimizer: "sgd"
+normalize_gradient: true
+linear_lr_annealing: true
+min_lr_scale: 0.25
+use_multimer_design: true
+sample_models: true
+num_models: 1
+num_recycles_design: 3
+recycle_mode: "last"
+soft_iterations: 60
+
+multi_relax: false
+n_relax: 5
+relax_score_mode: "average"
+
+use_helix_loss: true
+use_beta_loss: true
+beta_loss_type: "strand"
+use_rg_loss: true
+use_termini_distance_loss: false
+use_i_ptm_loss: true
+
+save_design_animations: false
+save_design_trajectory_plots: false
+
+omit_AAs: false
+force_reject_AA: false
+dgram_cce: 0.01
+show_config: true
+
+clash_threshold: 2.4
+hotspot_distance_threshold: 5.3
+residue_contact_distance: 6.0
+min_cdr_hotspot_contacts: 3
+sap_limit_sasa: 3.0
+sap_patch_radius: 7.5
+sap_avg_sasa_patch_thr: 1.5
+atom_distance_cutoff: 3.0

@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "developable-design"
+version = "0.0.1"
+description = "Developability-guided antibody design using FlashTAP"
+requires-python = ">=3.10"
+dependencies = [
+    # torch: install separately from the cu121 index (see environment.yml)
+    "torch>=2.1",
+    "numpy",
+    "scipy",
+    "pandas",
+    "biopython",
+    "pyyaml",
+    "einops",
+    "tqdm",
+    # scikit-learn is a runtime dep of FlashABB (flag calibrator) but not in its install_requires
+    "scikit-learn>=1.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "black"]
+# Antibody numbering / naturalness models (install as needed):
+#   ANARCI (IMGT numbering), AbLang / AntiBERTy (naturalness prior)
+# NOTE: anarci is NOT in core deps — no win-64 HMMER build (bioconda); use WSL/Docker on Windows
+antibody = ["ablang"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["external", ".git", "__pycache__"]
+
+[tool.ruff]
+line-length = 100
