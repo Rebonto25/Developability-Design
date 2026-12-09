@@ -8,7 +8,7 @@ version = "0.0.1"
 description = "Developability-guided antibody design using FlashTAP"
 requires-python = ">=3.10"
 dependencies = [
-    # torch: install separately from the cu121 index (see environment.yml)
+    # torch: install separately, the build that matches your CUDA (see README)
     "torch>=2.1",
     "numpy",
     "scipy",

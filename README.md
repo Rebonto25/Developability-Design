@@ -32,6 +32,10 @@ git clone https://github.com/oxpig/AntiDIF external/AntiDIF   # includes AntiDIF
 pip install git+https://github.com/richardshuai/fampnn
 ```
 
+Extracting the Fv and masking the CDRs needs ANARCI (https://github.com/oxpig/ANARCI) and its HMMER
+dependency. ANARCI versions number some chains differently, which changes the Fv span and the CDR
+mask; `data/published_natives_tuning.csv` holds the inputs the paper used.
+
 Germinal has its own setup, described in `germinal/README.md`.
 
 ## Post-hoc repair (GRCR and SCR)

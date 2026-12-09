@@ -1,6 +1,7 @@
-"""developable-design: differentiable developability guidance for sequence design.
+"""developable-design: FlashTAP developability guidance for antibody design.
 
-Scaffold only — modules expose the intended interfaces; logic is TODO.
+The FlashTAP wrapper and losses, TAP thresholds, AntiDIF guidance, CDR masking and numbering used
+by the scripts in scripts/ and by germinal/.
 """
 
 __version__ = "0.0.1"
