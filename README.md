@@ -2,6 +2,11 @@
 
 Code for *Developability-Guided Antibody Design Using FlashTAP* (Haque, Ellmen, Quast, Deane).
 
+The paper is at NeurIPS 2026 workshops:
+
+- GEM, Integrating Generative and Experimental Platforms for Biomolecular Design: https://openreview.net/forum?id=zfJKJVZXhf
+- AI4DD, AI for Drug Discovery: Bridging the Translation Gap: https://openreview.net/forum?id=jJ0g0ebTS2
+
 FlashTAP is a differentiable predictor of four Therapeutic Antibody Profiler (TAP) metrics: PSH, PPC,
 PNC and SFvCSP. This repository uses it at the three points in an antibody design pipeline that the
 paper studies:
@@ -118,4 +123,15 @@ Apache License 2.0) appear, modified, in `germinal/patches/` and in the guidance
 
 ## Citation
 
-The arXiv reference will be added here once the paper is posted.
+Until the arXiv version is posted, cite the GEM workshop paper:
+
+```bibtex
+@inproceedings{haque2026flashtap,
+  title     = {Developability-Guided Antibody Design Using {FlashTAP}},
+  author    = {Haque, Rebonto and Ellmen, Isaac and Quast, Nele P. and Deane, Charlotte M.},
+  booktitle = {NeurIPS 2026 Workshop on Integrating Generative and Experimental
+               Platforms for Biomolecular Design (GEM)},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=zfJKJVZXhf}
+}
+```
